@@ -9,6 +9,7 @@ const PlayerCell = require( "../cells/PlayerCell" );
 const Mothercell = require( "../cells/Mothercell" );
 const Virus = require( "../cells/Virus" );
 const Booster = require( "../cells/Booster" );
+const PowerUP = require( "../cells/PowerUP" );
 const ChatChannel = require( "../sockets/ChatChannel" );
 
 const { fullyIntersects, SQRT_2 } = require( "../primitives/Misc" );
@@ -38,6 +39,7 @@ class World
         this.mothercellCount = 0;
         this.virusCount = 0;
         this.boosterCount = 0;
+    this.powerupCount = 0;
         /** @type {EjectedCell[]} */
         this.ejectedCells = [];
         /** @type {PlayerCell[]} */
@@ -317,6 +319,11 @@ class World
             const pos = this.getSafeSpawnPos( this.settings.boosterSize );
             this.addCell( new Booster( this, pos.x, pos.y ) );
         }
+        while ( this.powerupCount < this.settings.powerupMinCount )
+        {
+            const pos = this.getSafeSpawnPos( this.settings.powerupSize );
+            this.addCell( new PowerUP( this, pos.x, pos.y ) );
+        }
         while ( this.mothercellCount < this.settings.mothercellCount )
         {
             const pos = this.getSafeSpawnPos( this.settings.mothercellSize );
@@ -555,7 +562,9 @@ class World
         let dy = router.mouseY - cell.y;
         const d = Math.sqrt( dx * dx + dy * dy );
         if ( d < 1 ) return; dx /= d; dy /= d;
-        const m = Math.min( cell.moveSpeed, d ) * this.handle.stepMult;
+    // Apply powerup speed multiplier
+    const speedMult = cell.owner && cell.owner.doublespeed ? 2 : 1;
+    const m = Math.min( cell.moveSpeed * speedMult, d ) * this.handle.stepMult;
         cell.x += dx * m;
         cell.y += dy * m;
     }

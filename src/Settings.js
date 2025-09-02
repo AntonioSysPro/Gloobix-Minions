@@ -1,5 +1,5 @@
 const fs = require( "fs" );
-const skiki = fs.readFileSync( __dirname + "/txt/skinList.txt", "utf-8" ).toUpperCase().split( "," );
+const skiki = fs.readFileSync( __dirname + "/txt/skinList.txt", "utf-8" ).split( "," );
 const value = Object.seal( {
     httpServer: null, // Para almacenar el servidor HTTP
     listenerForbiddenIPs: [],
@@ -74,6 +74,12 @@ const value = Object.seal( {
     boosterPushBoost: 120,
     boosterMassGiven: 300,
 
+    // powerups
+    powerupMinCount: 20,
+    powerupMaxCount: 400,
+    powerupSize: 50,
+    powerupDurationSeconds: 20,
+
     //eject
     ejectedSize: 40,
     ejectingLoss: 43,
@@ -94,7 +100,7 @@ const value = Object.seal( {
     playerRoamViewScale: 0.4,
     playerViewScaleMult: 1,
     playerMinViewScale: 0,
-    playerMaxNameLength: 24,
+    playerMaxNameLength: 45,
     playerAllowSkinInName: true,
     playerMinSize: 32,
     playerSpawnSize: 110,
@@ -113,7 +119,7 @@ const value = Object.seal( {
     playerMergeVersion: "new",
     playerMergeTime: 10,
     playerMergeTimeIncrease: 0,
-    playerDecayMult: 0.03
+    playerDecayMult: 0.02
 } );
 
 module.exports = value;

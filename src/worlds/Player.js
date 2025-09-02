@@ -53,6 +53,13 @@ class Player
             h: 1080 / 2 * handle.settings.playerViewScaleMult,
             s: 1
         };
+
+    // powerup flags
+    this.doublespeed = false;
+    this.minionControl = false;
+    this.canShootVirus = false;
+    this.canShootPopsplitVirus = false;
+    this.miQ = 0;
     }
 
     get settings () { return this.handle.settings; }

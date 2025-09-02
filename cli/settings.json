@@ -8107,6 +8107,10 @@
     "boosterSplitBoost": 780,
     "boosterPushBoost": 120,
     "boosterMassGiven": 300,
+    "powerupMinCount": 20,
+    "powerupMaxCount": 400,
+    "powerupSize": 50,
+    "powerupDurationSeconds": 20,
     "ejectedSize": 40,
     "ejectingLoss": 43,
     "ejectDispersion": 0.3,
@@ -8122,7 +8126,7 @@
     "playerRoamViewScale": 0.4,
     "playerViewScaleMult": 1,
     "playerMinViewScale": 0,
-    "playerMaxNameLength": 24,
+    "playerMaxNameLength": 45,
     "playerAllowSkinInName": true,
     "playerMinSize": 32,
     "playerSpawnSize": 110,
@@ -8141,5 +8145,5 @@
     "playerMergeVersion": "new",
     "playerMergeTime": 10,
     "playerMergeTimeIncrease": 0,
-    "playerDecayMult": 0.01
+    "playerDecayMult": 0.02
 }

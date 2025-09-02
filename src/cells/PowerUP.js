@@ -1,76 +1,93 @@
-var Cell = require( './Cell' );
-var PlayerCell = require( './PlayerCell' );
-function PowerUP ( gameServer )
+const Cell = require( "./Cell" );
+
+class PowerUP extends Cell
 {
-    Cell.apply( this, Array.prototype.slice.call( arguments ) );
-    this.cellType = 2;
-    this.isSpiked = false;
-    this.isMotherCell = false; // Not to confuse bots
-    this.setColor( { r: 0xff, g: 0x00, b: 0x94 } );
-    this.setSize( 50 );
-    this.powertimer = 20 * 1000 // 20 Seconds
-    this.power = Math.round( Math.random() * ( 4 - 1 ) + 1 ); // 1 = Speed 2 = Minions 3 = Virus shoot for 5 seconds 4 = One Popsplit Virus w shot
-    this.gameServer = gameServer;
-}
-module.exports = PowerUP;
-PowerUP.prototype = new Cell();
+    /**
+     * @param {World} world
+     * @param {number} x
+     * @param {number} y
+     */
+    constructor ( world, x, y )
+    {
+        const size = world.settings.powerupSize || 50;
+        super( world, x, y, size, 0xFF0094 );
 
-// Main Functions
-
-PowerUP.prototype.onEaten = function ( c )
-{
-    var player = c.owner;
-    var self = this;
-    if ( this.power == 1 )
-    {
-        player.doublespeed = true;
-        // OverRide
-        this.gameServer.sendChatMessage( null, player, "You have been gived with Double Speed For 20 Seconds!" );
-        setTimeout( function ()
-        {
-            player.doublespeed = false;
-            self.gameServer.sendChatMessage( null, player, "YOUR DOUBLE SPEED POWERUP HAS RAN OUT!" );
-        }, this.powertimer );
-    } else if ( this.power == 2 )
-    {
-        player.minionControl = true;
-        for ( var i = 0; i < 5; i++ )
-        {
-            this.gameServer.bots.addMinion( player );
-        }
-        this.gameServer.sendChatMessage( null, player, "YOU HAVE BEEN GIVED WITH 5 MINIONS! FOR 20 SECONDS" );
-
-        setTimeout( function ()
-        {
-            player.minionControl = false;
-            player.miQ = 0;
-            self.gameServer.sendChatMessage( null, player, "YOUR MINIONS HAVE SUDDENLY VANISHED!" );
-        }, this.powertimer );
-    } else if ( this.power == 3 )
-    {
-        player.canShootVirus = true;
-        this.gameServer.sendChatMessage( null, player, "YOUR HAVE BEEN GRANTED THE ABILITY TO SHOOT VIRUSES!" );
-        setTimeout( function ()
-        {
-            player.canShootVirus = false;
-            self.gameServer.sendChatMessage( null, player, "YOU CAN NO LONGER SHOOT VIRUSES!" );
-        }, 5000 );
-    } else
-    {
-        // One popsplt shot
-        player.canShootPopsplitVirus = true;
-        this.gameServer.sendChatMessage( null, player, "YOU CAN SHOOT ONE POPSPLIT VIRUS NOW! TURN PLAYERS INTO HUNDREDS OF PIECES!" );
+        this.powertimer = ( world.settings.powerupDurationSeconds || 20 ) * 1000; // ms
+        this.power = Math.floor( Math.random() * 4 ) + 1; // 1..4
     }
-};
 
-PowerUP.prototype.onAdd = function ( gameServer )
-{
-    gameServer.nodesVirus.push( this );
-};
+    get type () { return 2; }
+    get isSpiked () { return false; }
+    get isAgitated () { return false; }
+    get avoidWhenSpawning () { return true; }
 
-PowerUP.prototype.onRemove = function ( gameServer )
-{
-    var index = gameServer.nodesVirus.indexOf( this );
-    if ( index != -1 )
-        gameServer.nodesVirus.splice( index, 1 );
-};
+    onSpawned ()
+    {
+        if ( typeof this.world.powerupCount === 'number' ) this.world.powerupCount++;
+    }
+
+    onRemoved ()
+    {
+        if ( typeof this.world.powerupCount === 'number' ) this.world.powerupCount--;
+    }
+
+    /**
+     * Called when eaten by another cell
+     * @param {Cell} c
+     */
+    whenEatenBy ( c )
+    {
+        const player = c.owner;
+        const self = this;
+        if ( !player ) return;
+
+        // Speed boost
+        if ( this.power === 1 )
+        {
+            player.doublespeed = true;
+            if ( this.world && this.world.handle && typeof this.world.handle.logger !== 'undefined' )
+                this.world.handle.logger.inform( `player ${ player.id } picked speed powerup` );
+            if ( player.router && player.router.send ) this.world.worldChat && this.world.handle && this.world.handle.gamemode && this.world.handle.logger; // noop to quiet lint
+            setTimeout( function ()
+            {
+                player.doublespeed = false;
+            }, this.powertimer );
+        }
+
+        // Spawn minions
+        else if ( this.power === 2 )
+        {
+            player.minionControl = true;
+            for ( let i = 0; i < 5; i++ )
+            {
+                if ( this.world && this.world.handle && this.world.handle.bots && typeof this.world.handle.bots.addMinion === 'function' )
+                    this.world.handle.bots.addMinion( player );
+            }
+            setTimeout( function ()
+            {
+                player.minionControl = false;
+                player.miQ = 0;
+            }, this.powertimer );
+        }
+
+        // Shoot virus ability
+        else if ( this.power === 3 )
+        {
+            player.canShootVirus = true;
+            setTimeout( function () { player.canShootVirus = false; }, 5000 );
+        }
+
+        // One popsplit virus
+        else if ( this.power === 4 )
+        {
+            player.canShootPopsplitVirus = true;
+        }
+
+        else
+        {
+
+        }
+    }
+}
+
+module.exports = PowerUP;
